@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu>
+  <menu id="root-menu" label="Menú">
+    <item label="Terminal"><action name="Execute"><command>foot</command></action></item>
+    <item label="Buscar apps"><action name="Execute"><command>sh -c 'pkill -x fuzzel || fuzzel'</command></action></item>
+    <item label="Navegador"><action name="Execute"><command>helium-browser</command></action></item>
+    <item label="Archivos (Thunar)"><action name="Execute"><command>thunar</command></action></item>
+    <item label="Lector de PDF (Piper)"><action name="Execute"><command>piper-pdf</command></action></item>
+    <separator/>
+    <item label="Centro de control"><action name="Execute"><command>ink-menu</command></action></item>
+    <item label="Cambiar fondo"><action name="Execute"><command>wallpaper pick</command></action></item>
+    <item label="Color de acento"><action name="Execute"><command>ink-theme menu</command></action></item>
+    <item label="Tema: Ink / Violeta / Rosa"><action name="Execute"><command>ink-theme look</command></action></item>
+    <item label="Fondo aleatorio"><action name="Execute"><command>wallpaper random</command></action></item>
+    <item label="No molestar"><action name="Execute"><command>dnd toggle</command></action></item>
+    <separator/>
+    <menu id="client-list-combined-menu"/>
+    <separator/>
+    <item label="Bloquear"><action name="Execute"><command>lock</command></action></item>
+    <item label="Apagar…"><action name="Execute"><command>power-menu</command></action></item>
+    <separator/>
+    <item label="Recargar labwc"><action name="Reconfigure"/></item>
+  </menu>
+</openbox_menu>

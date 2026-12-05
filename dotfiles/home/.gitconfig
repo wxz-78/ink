@@ -1,0 +1,7 @@
+[user]
+	name = wxz-78
+	email = danielkaleth087@gmail.com
+[core]
+	editor = nvim
+[init]
+	defaultBranch = main

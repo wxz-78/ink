@@ -1,0 +1,6 @@
+# Paquetes que solo existen en AUR. Se instalan con paru después de los oficiales.
+helium-browser-bin
+piper-tts-bin
+adwaita-qt6
+phinger-cursors
+wlrctl

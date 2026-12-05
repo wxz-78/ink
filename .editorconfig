@@ -1,0 +1,26 @@
+# Ink — estilo común para editores (vim, helix, VS Code, etc.).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.sh]
+indent_size = 4
+
+# Scripts de Ink (dotfiles/home/.local/bin): 4 espacios, salvo los que ya usan 2.
+[dotfiles/home/.local/bin/*]
+indent_size = 4
+
+[dotfiles/home/.local/bin/{bt,gamepad-awake,ink-keyring,ink-wine,ink-wine-run,ink-wine-setup}]
+indent_size = 2
+
+[*.fish]
+indent_size = 4
+
+[Makefile]
+indent_style = tab

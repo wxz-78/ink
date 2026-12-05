@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Ejecutar con ink-wine
+GenericName=Ejecutable de Windows
+Comment=Ejecuta programas de Windows con ink-wine y el prefijo de su carpeta
+Exec=ink-wine-run %f
+Icon=wine
+Terminal=false
+NoDisplay=true
+StartupNotify=true
+Categories=System;
+MimeType=application/x-dosexec;application/x-ms-dos-executable;application/x-msdos-program;application/x-msi;application/x-bat;text/x-msdos-bat;application/x-ms-shortcut;

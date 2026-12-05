@@ -1,0 +1,70 @@
+# Rosa — tema de labwc. Tinta con rosa empolvado y malva: tonos apagados, nada chillón.
+# Se elige con `ink-theme look Rosa` (o desde el centro de control, Super+Espacio → Pantalla y color).
+# Al elegirlo desde la tinta (acento blanco) se tiñe también el acento de rosa suave: `ink-theme look Ink` lo devuelve.
+#
+# Regla de diseño (la misma que en Violeta): el acento (el hex a596c8 de abajo, que `ink-theme` sustituye solo) va SOLO
+# en líneas finas —borde de la ventana enfocada, iconos al pasar el cursor, filetes de menú y OSD—. Todo lo que rellena
+# una superficie (fila activa del menú, zonas de encaje, selector de ventanas, botones) usa los rosas fijos de este
+# archivo, así la tinta blanca nunca domina el conjunto.
+# Los rosas fijos son distintos de los de la paleta de ink-theme (`ink-theme list`): así no se mezclan al cambiar el acento.
+# Redondeo: <cornerRadius> en rc.xml.
+
+border.width: 1
+window.titlebar.padding.width: 16
+window.titlebar.padding.height: 6
+window.label.text.justify: Center
+
+# Ventanas: la enfocada sube un peldaño de luz; la inactiva se hunde en la tinta rosada
+window.active.border.color: #a596c8
+window.inactive.border.color: #382530
+window.active.title.bg.color: #241820
+window.inactive.title.bg.color: #150e12
+window.active.label.text.color: #f4e8ee
+window.inactive.label.text.color: #8a6d7d
+
+window.button.width: 22
+window.button.height: 22
+window.button.spacing: 8
+window.button.hover.bg.color: #b8708f33
+window.button.hover.bg.corner-radius: 11
+
+window.active.button.unpressed.image.color: #c7a0b4
+window.active.button.hover.image.color: #a596c8
+window.inactive.button.unpressed.image.color: #66495a
+
+window.active.shadow.size: 44
+window.inactive.shadow.size: 24
+window.active.shadow.color: #0d0609b3
+window.inactive.shadow.color: #0d060966
+
+# Menús: fondo rosa muy oscuro; la fila activa es un rosa hundido con texto claro (nunca un bloque blanco macizo)
+menu.border.width: 1
+menu.border.color: #a596c833
+menu.width.min: 200
+menu.items.padding.x: 16
+menu.items.padding.y: 8
+menu.items.bg.color: #1b1218f5
+menu.items.text.color: #f0e4ea
+menu.items.active.bg.color: #4d2d3f
+menu.items.active.text.color: #fbf2f6
+menu.separator.color: #3b2733
+menu.separator.padding.width: 12
+menu.separator.padding.height: 6
+menu.title.bg.color: #1b1218f5
+menu.title.text.color: #f8eff3
+
+# OSD y selector de ventanas (Alt+Tab): el elemento activo se marca con rosa translúcido y un filete de acento
+osd.bg.color: #1b1218ee
+osd.border.color: #a596c833
+osd.border.width: 1
+osd.label.text.color: #f4e8ee
+osd.window-switcher.style-classic.item.active.bg.color: #b8708f3a
+osd.window-switcher.style-classic.item.active.border.color: #a596c8
+osd.workspace-switcher.boxes.width: 20
+osd.workspace-switcher.boxes.height: 20
+
+# Zonas de encaje: velo rosa con borde rosa medio (nunca blancos)
+snapping.overlay.edge.bg.color: #b8708f1c
+snapping.overlay.region.bg.color: #b8708f1a
+snapping.overlay.edge.border.color: #b8708f
+snapping.overlay.region.border.color: #b8708f

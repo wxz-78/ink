@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+# ink-wine-run — lanzador directo de ejecutables de Windows con ink-wine.
+#   Lo llama el kernel (binfmt_misc), Thunar (doble clic) o tú desde la terminal,
+#   siempre sin tener que escribir «ink-wine».
+#
+#   ink-wine-run PROGRAMA.exe [args…]       ejecuta con el prefijo que corresponda
+#   ink-wine-run --prefix NOMBRE PROGRAMA…  fuerza un prefijo para esta ejecución
+#   ink-wine-run --which PROGRAMA.exe       dice qué prefijo se usaría y por qué
+#   ink-wine-run --list                     lista los prefijos disponibles
+#   ink-wine-run --set-prefix NOMBRE [DIR]  escribe .ink-wine-prefix en DIR (por defecto, .)
+#
+# Prioridad del prefijo (de mayor a menor):
+#   1. --prefix NOMBRE
+#   2. INK_WINEPREFIX (variable exportada; p. ej. INK_WINEPREFIX=juegos ./juego.exe)
+#   3. .ink-wine-prefix en la carpeta del .exe y, subiendo, en sus carpetas padre
+#   4. ~/.config/ink-wine/default-prefix
+#   5. ~/.wine
+# El contenido de .ink-wine-prefix es un nombre de prefijo (ink-wine new NOMBRE)
+# o una ruta absoluta / ~/… . Se ignoran líneas vacías y comentarios que empiecen por #.
+
+run_dir=${XDG_DATA_HOME:-$HOME/.local/share}/ink-wine
+cfg_dir=${XDG_CONFIG_HOME:-$HOME/.config}/ink-wine
+marker='.ink-wine-prefix'
+cli_prefix=''
+chosen_prefix=''
+reason=''
+
+die() { printf 'ink-wine-run: %s\n' "$*" >&2; exit 1; }
+usage() { sed -n '2,/^[^#]/{/^[^#]/!p}' "$0" | sed 's/^# \{0,1\}//'; }
+
+# Convierte el valor de un archivo de prefijo en una ruta absoluta.
+# $1 = valor, $2 = carpeta desde la que se resolvieron las rutas relativas
+resolve_prefix() {
+  local v=$1 base=${2:-$PWD}
+  # shellcheck disable=SC2088  # el '~/' es literal: es la notación que acepta el archivo de prefijo
+  case $v in
+    '~/'*) printf '%s' "$HOME/${v#'~/'}" ;;
+    /*)    printf '%s' "$v" ;;
+    */*)   printf '%s' "$base/$v" ;;   # relativa: siempre respecto a la carpeta del .ink-wine-prefix
+    *)     printf '%s' "$run_dir/$v" ;;
+  esac
+}
+
+# Primera línea útil de un archivo de configuración (sin comentarios ni espacios).
+read_value() {
+  [ -r "$1" ] || return 1
+  sed -e 's/#.*//' -e '/^[[:space:]]*$/d' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$1" | head -n1
+}
+
+# Deja el resultado en $chosen_prefix y $reason (sin subshell: así se conservan).
+choose_prefix() {
+  local exe=$1 dir v
+  if [ -n "$cli_prefix" ]; then
+    reason="por --prefix $cli_prefix"
+    chosen_prefix=$(resolve_prefix "$cli_prefix"); return
+  fi
+  if [ -n "${INK_WINEPREFIX:-}" ]; then
+    reason='por la variable INK_WINEPREFIX'
+    chosen_prefix=$(resolve_prefix "$INK_WINEPREFIX"); return
+  fi
+  dir=$(dirname -- "$exe")
+  while :; do
+    if [ -f "$dir/$marker" ] && v=$(read_value "$dir/$marker") && [ -n "$v" ]; then
+      reason="por $dir/$marker"
+      chosen_prefix=$(resolve_prefix "$v" "$dir"); return
+    fi
+    [ "$dir" = / ] && break
+    [ "$(dirname -- "$dir")" = "$dir" ] && break
+    dir=$(dirname -- "$dir")
+  done
+  if v=$(read_value "$cfg_dir/default-prefix") && [ -n "$v" ]; then
+    reason="por $cfg_dir/default-prefix"
+    chosen_prefix=$(resolve_prefix "$v"); return
+  fi
+  reason='prefijo por defecto'
+  chosen_prefix="$HOME/.wine"
+}
+
+list_prefixes() {
+  local d
+  echo "Prefijos disponibles:"
+  # shellcheck disable=SC2088  # cadena literal para el usuario, no una ruta que expandir
+  printf '  %-12s %s\n' '~/.wine' "$HOME/.wine$([ -f "$HOME/.wine/system.reg" ] || printf '  (no creado)')"
+  if [ -d "$run_dir" ]; then
+    for d in "$run_dir"/*; do
+      [ -f "$d/system.reg" ] || continue
+      printf '  %-12s %s\n' "${d##*/}" "$d"
+    done
+  fi
+  choose_prefix "$PWD/dummy.exe"
+  echo
+  echo "Por defecto se usa: $chosen_prefix ($reason)"
+}
+
+mode=run set_name=''
+while [ $# -gt 0 ]; do
+  case $1 in
+    -h|--help) usage; exit 0 ;;
+    --list) mode=list; shift ;;
+    --which) mode=which; shift ;;
+    --prefix)
+      [ -n "${2:-}" ] || die 'falta el nombre/ruta del prefijo después de --prefix'
+      cli_prefix=$2; shift 2 ;;
+    --set-prefix)
+      [ -n "${2:-}" ] || die 'uso: ink-wine-run --set-prefix NOMBRE [DIR]'
+      mode='set'; set_name=$2; shift 2 ;;
+    --) shift; break ;;
+    -*) die "opción desconocida: $1" ;;
+    *) break ;;
+  esac
+done
+
+case $mode in
+  list) list_prefixes; exit 0 ;;
+  set)
+    local_dir=${1:-$PWD}
+    [ -d "$local_dir" ] || die "no existe la carpeta: $local_dir"
+    printf '%s\n' "$set_name" > "$local_dir/$marker" || die "no se pudo escribir $local_dir/$marker"
+    echo "Prefijo «$set_name» fijado para $local_dir y sus subcarpetas ($local_dir/$marker)."
+    exit 0 ;;
+esac
+
+[ -n "${1:-}" ] || { usage >&2; exit 1; }
+target=$1; shift
+case $target in file://*) target=${target#file://} ;; esac
+[ -e "$target" ] || die "no existe: $target"
+target=$(readlink -f -- "$target") || die "no se pudo resolver: $target"
+
+choose_prefix "$target"
+if [ "$mode" = which ]; then
+  echo "Prefijo: $chosen_prefix"
+  echo "Motivo:  $reason"
+  [ -f "$chosen_prefix/system.reg" ] || echo "AVISO: el prefijo no existe todavía (usa: ink-wine new ${chosen_prefix##*/})."
+  exit 0
+fi
+
+if [ ! -f "$chosen_prefix/system.reg" ]; then
+  die "no hay prefijo en $chosen_prefix ($reason). Créalo con: ink-wine new ${chosen_prefix##*/}"
+fi
+
+export INK_WINEPREFIX="$chosen_prefix"
+exec ink-wine "$target" "$@"

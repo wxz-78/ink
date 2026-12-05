@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Piper PDF Reader
+GenericName=Lector de PDF
+Comment=Escuchar documentos PDF con Piper TTS, en local
+Exec=piper-pdf %f
+TryExec=piper-pdf
+Terminal=false
+Icon=audio-headphones
+NoDisplay=false
+Categories=AudioVideo;
+MimeType=application/pdf;
+Keywords=piper;tts;pdf;leer;audiolibro;
+StartupNotify=false

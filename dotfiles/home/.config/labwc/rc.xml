@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+
+  <core>
+    <gap>10</gap>
+    <adaptiveSync>no</adaptiveSync>
+    <reuseOutputMode>yes</reuseOutputMode>
+    <!-- XWayland sigue vivo al cerrar el último programa X11: Wine y los juegos arrancan sin esperar a que se reinicie -->
+    <xwaylandPersistence>yes</xwaylandPersistence>
+  </core>
+
+  <theme>
+    <!-- Temas en ~/.local/share/themes/{Ink,Violeta,Rosa}/labwc/themerc; se cambia con «ink-theme look» -->
+    <name>Violeta</name>
+    <!-- Esquinas redondas tipo macOS -->
+    <cornerRadius>14</cornerRadius>
+    <dropShadows>yes</dropShadows>
+    <!-- Botones a la izquierda; el título queda centrado. -->
+    <titlebar>
+      <layout>close,iconify,max:</layout>
+    </titlebar>
+    <font>
+      <name>JetBrainsMono Nerd Font</name>
+      <size>10</size>
+    </font>
+    <font place="ActiveWindow">
+      <name>JetBrainsMono Nerd Font</name>
+      <size>10</size>
+      <weight>bold</weight>
+    </font>
+  </theme>
+
+  <placement>
+    <policy>center</policy>
+  </placement>
+
+  <!-- Foco por clic; la ventana enfocada sube al frente -->
+  <focus>
+    <followMouse>no</followMouse>
+    <raiseOnFocus>yes</raiseOnFocus>
+  </focus>
+
+  <snapping>
+    <!-- inner/outer: distancia (px) al borde para ajustar la ventana; sustituye al antiguo <range>10</range> -->
+    <range inner="10" outer="10"/>
+    <topMaximize>yes</topMaximize>
+  </snapping>
+
+  <resize>
+    <popupShow>Nonpixel</popupShow>
+  </resize>
+
+  <!-- Picture-in-Picture del navegador y bandeja de Wine: sin entrada en la barra de tareas ni en Alt-Tab -->
+  <windowRules>
+    <windowRule title="Picture*in*picture" skipTaskbar="yes" skipWindowSwitcher="yes"/>
+    <windowRule title="Wine System Tray" skipTaskbar="yes" skipWindowSwitcher="yes"/>
+  </windowRules>
+
+  <!-- labwc >= 0.9.3: show/style van dentro de <osd>; allWorkspaces ahora es workspace="current|all" en NextWindow -->
+  <windowSwitcher preview="yes" outlines="yes">
+    <osd show="yes" style="classic"/>
+  </windowSwitcher>
+
+  <desktops number="4">
+    <popupTime>600</popupTime>
+  </desktops>
+
+  <libinput>
+    <device category="touchpad">
+      <tap>yes</tap>
+      <tapAndDrag>yes</tapAndDrag>
+      <naturalScroll>yes</naturalScroll>
+      <disableWhileTyping>yes</disableWhileTyping>
+      <clickMethod>clickfinger</clickMethod>
+    </device>
+  </libinput>
+
+  <keyboard>
+    <repeatRate>30</repeatRate>
+    <repeatDelay>300</repeatDelay>
+    <default/>
+
+    <!-- Apps -->
+    <keybind key="W-Return"><action name="Execute"><command>foot</command></action></keybind>
+    <keybind key="W-d"><action name="Execute"><command>sh -c 'pkill -x fuzzel || fuzzel'</command></action></keybind>
+    <keybind key="W-b"><action name="Execute"><command>helium-browser</command></action></keybind>
+    <keybind key="W-S-b"><action name="Execute"><command>helium-browser --incognito</command></action></keybind>
+    <keybind key="W-e"><action name="Execute"><command>foot -e yazi</command></action></keybind>
+    <keybind key="W-v"><action name="Execute"><command>clip</command></action></keybind>
+    <!-- Lector de PDFs con Piper: si ya está abierto, piper-pdf enfoca la ventana -->
+    <keybind key="W-p"><action name="Execute"><command>piper-pdf</command></action></keybind>
+    <keybind key="C-S-Escape"><action name="Execute"><command>foot -e btop</command></action></keybind>
+
+    <!-- Sesión -->
+    <keybind key="W-S-l"><action name="Execute"><command>lock</command></action></keybind>
+    <keybind key="W-Escape"><action name="Execute"><command>power-menu</command></action></keybind>
+
+    <!-- Notificaciones: W-n = No molestar, W-S-n = descartar todas -->
+    <keybind key="W-n"><action name="Execute"><command>dnd toggle</command></action></keybind>
+    <keybind key="W-S-n"><action name="Execute"><command>makoctl dismiss --all</command></action></keybind>
+
+    <!-- Capturas: pantalla completa / área / área al portapapeles -->
+    <keybind key="Print"><action name="Execute"><command>shot full</command></action></keybind>
+    <keybind key="S-Print"><action name="Execute"><command>shot area</command></action></keybind>
+    <keybind key="C-Print"><action name="Execute"><command>shot clip</command></action></keybind>
+    <keybind key="W-Print"><action name="Execute"><command>shot edit</command></action></keybind>
+
+    <!-- Grabación de pantalla (script rec): W-S-p graba todo, W-C-p un área; vuelve a pulsar para detener -->
+    <keybind key="W-S-p"><action name="Execute"><command>rec full</command></action></keybind>
+    <keybind key="W-C-p"><action name="Execute"><command>rec area</command></action></keybind>
+
+    <!-- Centro de control (fondo, capturas, audio, Wi-Fi…) y chuleta de atajos -->
+    <keybind key="W-space"><action name="Execute"><command>ink-menu</command></action></keybind>
+    <keybind key="W-F1"><action name="Execute"><command>keys</command></action></keybind>
+
+    <!-- Fondo de pantalla: W-w elegir con miniaturas · W-S-w aleatorio · W-A-w siguiente -->
+    <keybind key="W-w"><action name="Execute"><command>wallpaper pick</command></action></keybind>
+    <keybind key="W-S-w"><action name="Execute"><command>wallpaper random</command></action></keybind>
+    <keybind key="W-A-w"><action name="Execute"><command>wallpaper next</command></action></keybind>
+
+    <!-- Color de acento de todo el escritorio: W-c elegir · W-S-c sacarlo del fondo de pantalla -->
+    <keybind key="W-c"><action name="Execute"><command>ink-theme menu</command></action></keybind>
+    <keybind key="W-S-c"><action name="Execute"><command>ink-theme wall</command></action></keybind>
+
+    <!-- Luz nocturna (z), salida/entrada de audio (a) y Wi-Fi (y) -->
+    <keybind key="W-z"><action name="Execute"><command>nightlight toggle</command></action></keybind>
+    <keybind key="W-S-z"><action name="Execute"><command>nightlight menu</command></action></keybind>
+    <keybind key="W-a"><action name="Execute"><command>audio-switch sink</command></action></keybind>
+    <keybind key="W-S-a"><action name="Execute"><command>audio-switch source</command></action></keybind>
+    <keybind key="W-y"><action name="Execute"><command>wifi-menu</command></action></keybind>
+
+    <!-- Sistema: W-u actualizar · W-F2 estado y seguridad (ink-doctor) · W-F3 pantallas · W-C-n historial de notificaciones -->
+    <keybind key="W-u"><action name="Execute"><command>ink-update run</command></action></keybind>
+    <keybind key="W-F2"><action name="Execute"><command>ink-doctor</command></action></keybind>
+    <keybind key="W-F3"><action name="Execute"><command>monitors</command></action></keybind>
+    <keybind key="W-C-n"><action name="Execute"><command>notif</command></action></keybind>
+
+    <!-- Volumen y brillo (script osd → notificación con barra); también con la pantalla bloqueada -->
+    <keybind key="XF86AudioRaiseVolume" allowWhenLocked="yes"><action name="Execute"><command>osd vol-up</command></action></keybind>
+    <keybind key="XF86AudioLowerVolume" allowWhenLocked="yes"><action name="Execute"><command>osd vol-down</command></action></keybind>
+    <keybind key="XF86AudioMute" allowWhenLocked="yes"><action name="Execute"><command>osd vol-mute</command></action></keybind>
+    <keybind key="XF86AudioMicMute" allowWhenLocked="yes"><action name="Execute"><command>osd mic-mute</command></action></keybind>
+    <keybind key="XF86MonBrightnessUp" allowWhenLocked="yes"><action name="Execute"><command>osd bri-up</command></action></keybind>
+    <keybind key="XF86MonBrightnessDown" allowWhenLocked="yes"><action name="Execute"><command>osd bri-down</command></action></keybind>
+
+    <!-- Multimedia (playerctl: mpv con mpris, navegador, etc.) -->
+    <keybind key="XF86AudioPlay" allowWhenLocked="yes"><action name="Execute"><command>playerctl play-pause</command></action></keybind>
+    <keybind key="XF86AudioNext" allowWhenLocked="yes"><action name="Execute"><command>playerctl next</command></action></keybind>
+    <keybind key="XF86AudioPrev" allowWhenLocked="yes"><action name="Execute"><command>playerctl previous</command></action></keybind>
+    <keybind key="XF86AudioPause" allowWhenLocked="yes"><action name="Execute"><command>playerctl pause</command></action></keybind>
+    <keybind key="XF86AudioStop" allowWhenLocked="yes"><action name="Execute"><command>playerctl stop</command></action></keybind>
+
+    <!-- Ventanas -->
+    <keybind key="W-q"><action name="Close"/></keybind>
+    <!-- Kill envía SIGTERM: para una aplicación que ya no responde a W-q -->
+    <keybind key="W-S-q"><action name="Kill"/></keybind>
+    <keybind key="A-Tab"><action name="NextWindow" workspace="current"/></keybind>
+    <keybind key="A-S-Tab"><action name="PreviousWindow" workspace="current"/></keybind>
+    <keybind key="W-Tab"><action name="NextWindow" workspace="current"/></keybind>
+    <keybind key="W-S-Tab"><action name="PreviousWindow" workspace="current"/></keybind>
+    <keybind key="W-m"><action name="Iconify"/></keybind>
+    <keybind key="W-f"><action name="ToggleMaximize"/></keybind>
+    <keybind key="W-S-f"><action name="ToggleFullscreen"/></keybind>
+    <keybind key="W-S-h"><action name="Execute"><command>pkill -SIGUSR1 -x waybar</command></action></keybind>
+    <keybind key="W-h"><action name="SnapToEdge"><direction>left</direction></action></keybind>
+    <keybind key="W-l"><action name="SnapToEdge"><direction>right</direction></action></keybind>
+    <keybind key="W-k"><action name="SnapToEdge"><direction>up</direction></action></keybind>
+    <keybind key="W-j"><action name="SnapToEdge"><direction>down</direction></action></keybind>
+    <!-- Siempre encima (útil para un vídeo o notas mientras trabajas) -->
+    <keybind key="W-t"><action name="ToggleAlwaysOnTop"/></keybind>
+    <!-- Escritorio despejado y ventana fija en los 4 escritorios (otra vez para volver) -->
+    <keybind key="W-S-d"><action name="ToggleShowDesktop"/></keybind>
+    <keybind key="W-S-m"><action name="ToggleOmnipresent"/></keybind>
+    <!-- Varios monitores: W-S-←/→ envía la ventana a la pantalla de al lado -->
+    <keybind key="W-S-Left"><action name="MoveToOutput"><direction>left</direction></action></keybind>
+    <keybind key="W-S-Right"><action name="MoveToOutput"><direction>right</direction></action></keybind>
+
+    <!-- Escritorios: W-1..4 va, W-S-1..4 envía la ventana -->
+    <keybind key="W-1"><action name="GoToDesktop"><to>1</to></action></keybind>
+    <keybind key="W-2"><action name="GoToDesktop"><to>2</to></action></keybind>
+    <keybind key="W-3"><action name="GoToDesktop"><to>3</to></action></keybind>
+    <keybind key="W-4"><action name="GoToDesktop"><to>4</to></action></keybind>
+    <keybind key="W-S-1"><action name="SendToDesktop"><to>1</to><follow>no</follow></action></keybind>
+    <keybind key="W-S-2"><action name="SendToDesktop"><to>2</to><follow>no</follow></action></keybind>
+    <keybind key="W-S-3"><action name="SendToDesktop"><to>3</to><follow>no</follow></action></keybind>
+    <keybind key="W-S-4"><action name="SendToDesktop"><to>4</to><follow>no</follow></action></keybind>
+
+    <!-- Escritorio anterior/siguiente (da la vuelta); con Shift la ventana viaja contigo -->
+    <keybind key="W-C-Left"><action name="GoToDesktop"><to>left</to><wrap>yes</wrap></action></keybind>
+    <keybind key="W-C-Right"><action name="GoToDesktop"><to>right</to><wrap>yes</wrap></action></keybind>
+    <keybind key="W-C-S-Left"><action name="SendToDesktop"><to>left</to><follow>yes</follow><wrap>yes</wrap></action></keybind>
+    <keybind key="W-C-S-Right"><action name="SendToDesktop"><to>right</to><follow>yes</follow><wrap>yes</wrap></action></keybind>
+
+    <keybind key="W-S-r"><action name="Reconfigure"/></keybind>
+  </keyboard>
+
+  <mouse>
+    <default/>
+    <context name="Root">
+      <mousebind button="Right" action="Press">
+        <action name="ShowMenu"><menu>root-menu</menu></action>
+      </mousebind>
+    </context>
+  </mouse>
+
+</labwc_config>

@@ -1,0 +1,41 @@
+#!/bin/sh
+# piper-pdf — abre el lector de PDFs con Piper sin necesidad de terminal.
+# Si la ventana ya está abierta, la enfoca en vez de crear otra instancia
+# (dos lectores simultáneos pelearían por mpv y por el progreso guardado).
+
+reader="$HOME/Voces/Piper/piper_pdf_reader.py"
+
+avisar() {
+    command -v notify-send >/dev/null 2>&1 &&
+        notify-send -u critical "Piper PDF Reader" "$1" >/dev/null 2>&1
+    printf 'piper-pdf: %s\n' "$1" >&2
+}
+
+[ -f "$reader" ] || { avisar "No encuentro $reader"; exit 1; }
+command -v python3 >/dev/null 2>&1 || { avisar "Falta python3"; exit 1; }
+[ -n "${DISPLAY:-}" ] || { avisar "Sin DISPLAY: lánzalo desde la sesión gráfica"; exit 1; }
+
+# Ventana ya abierta: la traemos al frente y terminamos.
+if command -v wlrctl >/dev/null 2>&1 &&
+   wlrctl window find title:"Piper PDF Reader" >/dev/null 2>&1; then
+    wlrctl window focus title:"Piper PDF Reader" 2>/dev/null || true
+    exit 0
+fi
+
+# flock evita dos lanzamientos seguidos antes de que aparezca la ventana;
+# el hijo hereda el descriptor 9 y mantiene el candado mientras viva.
+# Se abre 9 siempre (a /dev/null si no hay flock) para que el «9>&9» final funcione
+# con cualquier sh, no solo con los que toleran duplicar un descriptor cerrado.
+exec 9>/dev/null
+if command -v flock >/dev/null 2>&1; then
+    lockfile="${XDG_RUNTIME_DIR:-/tmp}/piper-pdf-$(id -u).lock"
+    if : >"$lockfile" 2>/dev/null; then
+        exec 9>"$lockfile"
+        flock -n 9 || exit 0
+    fi
+fi
+
+log="${XDG_CACHE_HOME:-$HOME/.cache}/ink/piper-pdf.log"
+mkdir -p "${log%/*}" 2>/dev/null
+# setsid lo desconecta del terminal que lo lanzó; stderr al log para poder depurar.
+setsid python3 "$reader" "$@" </dev/null >>"$log" 2>&1 9>&9 &
