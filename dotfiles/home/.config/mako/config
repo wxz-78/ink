@@ -1,0 +1,69 @@
+# Ink — mako. Tarjetas de cromo nocturno Y2K: bisel azul holo y sello de acento en las urgentes.
+font=JetBrainsMono Nerd Font 12
+format=<b>%s</b>\n%b
+width=380
+height=150
+margin=56,16,10
+padding=16,20
+border-size=1
+border-radius=6
+max-visible=4
+max-history=30
+icons=1
+max-icon-size=44
+icon-path=/usr/share/icons/Papirus-Dark:/usr/share/icons/hicolor
+default-timeout=6000
+layer=overlay
+anchor=top-right
+group-by=app-name
+
+on-button-left=invoke-default-action
+on-button-middle=dismiss-all
+on-button-right=dismiss
+
+background-color=#161c2cf2
+text-color=#e8edf7
+border-color=#9fc7ff55
+progress-color=over #9fc7ff55
+
+[urgency=low]
+text-color=#8d99b3
+default-timeout=3000
+
+# Urgentes: sello de acento macizo, texto en tinta nocturna
+[urgency=high]
+background-color=#fdfdfdf2
+text-color=#0b1020
+border-color=#fdfdfd
+progress-color=over #0b10201f
+default-timeout=0
+
+# Barra de volumen/brillo (script osd)
+# OJO con border-radius: debe ser MENOR que la mitad de la altura real de la tarjeta (~50 px con este padding).
+# Con valores enormes (p. ej. 999) mako dibuja arcos gigantes que se cruzan y se ve una «X» deforme ocupando la pantalla.
+[category=osd]
+format=%s
+anchor=bottom-center
+margin=0,0,90,0
+width=300
+height=84
+padding=14,24
+default-timeout=1200
+group-by=category
+border-radius=6
+background-color=#161c2cee
+text-color=#e8edf7
+border-color=#9fc7ff55
+
+[mode=dnd]
+invisible=1
+
+# «No molestar» silencia todo salvo el OSD de volumen/brillo, el aviso del propio modo y los urgentes (batería crítica)
+[mode=dnd category=osd]
+invisible=0
+
+[mode=dnd category=dnd]
+invisible=0
+
+[mode=dnd urgency=high]
+invisible=0

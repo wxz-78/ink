@@ -1,0 +1,36 @@
+# Ink — swaylock. Lienzo cromado liso (sin imagen: no hay nada que pueda fallar).
+daemonize
+ignore-empty-password
+show-failed-attempts
+
+color=0b1020
+font=JetBrainsMono Nerd Font
+font-size=22
+
+indicator-idle-visible
+indicator-radius=90
+indicator-thickness=6
+
+inside-color=0b1020ff
+ring-color=9fc7ff30
+line-color=00000000
+separator-color=00000000
+text-color=e8edf7
+
+key-hl-color=fdfdfd
+bs-hl-color=5d6882
+inside-ver-color=0b1020ff
+ring-ver-color=fdfdfdb0
+text-ver-color=e8edf7
+
+# Contraseña incorrecta: el círculo se llena con el acento
+inside-wrong-color=fdfdfd
+ring-wrong-color=fdfdfd
+text-wrong-color=0b1020
+
+inside-clear-color=0b1020ff
+ring-clear-color=5d6882
+text-clear-color=e8edf7
+inside-caps-lock-color=0b1020ff
+ring-caps-lock-color=9fc7ff90
+text-caps-lock-color=e8edf7

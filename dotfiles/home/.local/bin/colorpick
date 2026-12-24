@@ -1,0 +1,45 @@
+#!/bin/sh
+# colorpick — selector de color en pantalla (grim + slurp). Copia el hex al portapapeles.
+# Uso: colorpick            copia #RRGGBB
+#      colorpick --accent   además lo aplica como acento de Ink
+# Requiere: grim, slurp, imagemagick (magick/convert) y wl-copy.
+set -eu
+
+want_accent=0
+case "${1:-}" in
+    --accent) want_accent=1 ;;
+    '' ) ;;
+    -h|--help) sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "uso: colorpick [--accent]" >&2; exit 1 ;;
+esac
+
+for c in grim slurp wl-copy; do
+    command -v "$c" >/dev/null 2>&1 || { notify-send -u normal "󰏘  Color" "Falta $c"; exit 1; }
+done
+im=""
+for c in magick convert; do command -v "$c" >/dev/null 2>&1 && { im=$c; break; }; done
+[ -n "$im" ] || { notify-send -u normal "󰏘  Color" "Falta ImageMagick (magick/convert)"; exit 1; }
+
+# slurp -p elige un píxel; si se cancela (Esc) no hace nada.
+geom=$(slurp -p -b 00000000 2>/dev/null) || exit 0
+[ -n "$geom" ] || exit 0
+
+# Captura un píxel (1x1) y lee su color en hex.
+hex=$(grim -g "$geom" -t png - 2>/dev/null | "$im" png:- -format '%[hex:p{0,0}]' info: 2>/dev/null || true)
+# Normaliza: ImageMagick puede devolver 6 u 8 dígitos (con alfa); nos quedamos con RRGGBB.
+hex=$(printf '%s' "$hex" | tr 'A-F' 'a-f' | sed -n 's/^\([0-9a-f]\{6\}\).*/\1/p')
+[ -n "$hex" ] || { notify-send -u normal "󰏘  Color" "No se pudo leer el color"; exit 1; }
+
+printf '#%s' "$hex" | wl-copy
+msg="#$hex copiado al portapapeles"
+
+if [ "$want_accent" = 1 ] && command -v ink-theme >/dev/null 2>&1; then
+    if ink-theme "#$hex" >/dev/null 2>&1; then
+        msg="#$hex aplicado como acento"
+    else
+        msg="#$hex copiado (no se pudo aplicar como acento)"
+    fi
+fi
+
+notify-send -u low -t 3500 -h string:x-canonical-private-synchronous:colorpick "󰏘  Color" "$msg"
+printf '#%s\n' "$hex"

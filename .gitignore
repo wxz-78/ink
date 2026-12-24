@@ -1,0 +1,23 @@
+# Copias y temporales
+*.bak
+*.orig
+*.swp
+*.swo
+*~
+*.log
+__pycache__/
+.DS_Store
+
+# Voces de Piper (modelos grandes; se descargan aparte)
+*.onnx
+*.onnx.json
+
+# Estado local de las herramientas (nunca se versiona)
+.cache/
+.local/state/
+.config/ink/
+.tests
+debug
+.repro
+tags
+doc/tags

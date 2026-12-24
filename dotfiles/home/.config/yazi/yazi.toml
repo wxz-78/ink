@@ -1,0 +1,86 @@
+# Yazi 26.9.x — configuración
+# Nota: desde la 26.x los openers NO usan $@ / $1, sino %s (todos los archivos) y %s1 (el primero).
+
+[mgr]
+ratio          = [1, 4, 3]
+sort_by        = "natural"
+sort_sensitive = false
+sort_reverse   = false
+sort_dir_first = true
+sort_translit  = true
+linemode       = "size"
+show_hidden    = false
+show_symlink   = true
+scrolloff      = 5
+mouse_events   = ["click", "scroll", "touch", "move", "drag"]
+
+[preview]
+wrap            = "no"
+tab_size        = 2
+max_width       = 1200
+max_height      = 1000
+image_filter    = "lanczos3"
+image_quality   = 80
+ueberzug_scale  = 1
+ueberzug_offset = [0, 0, 0, 0]
+
+[opener]
+edit = [
+  { run = '${EDITOR:-nvim} %s', desc = "Editar ($EDITOR)", block = true, for = "unix" },
+]
+open = [
+  { run = 'xdg-open %s1', desc = "Abrir (sistema)", orphan = true, for = "linux" },
+]
+reveal = [
+  { run = 'xdg-open %d1', desc = "Mostrar en carpeta", orphan = true, for = "linux" },
+]
+play = [
+  { run = 'mpv --force-window %s', desc = "Reproducir (mpv)", orphan = true, for = "unix" },
+]
+# Solo se ejecuta la PRIMERA entrada por defecto (las demás salen en "Abrir con..." con `e`).
+# Por eso el respaldo va dentro del mismo comando: imv si existe, si no el visor del sistema.
+image = [
+  { run = 'if command -v imv >/dev/null 2>&1; then imv %s; else xdg-open %s1; fi', desc = "Abrir imagen (imv / sistema)", orphan = true, for = "linux" },
+  { run = 'xdg-open %s1', desc = "Abrir imagen (sistema)", orphan = true, for = "linux" },
+]
+pdf = [
+  { run = 'if command -v zathura >/dev/null 2>&1; then zathura %s1; else xdg-open %s1; fi', desc = "Abrir PDF (zathura / sistema)", orphan = true, for = "linux" },
+  { run = 'xdg-open %s1', desc = "Abrir PDF (sistema)", orphan = true, for = "linux" },
+]
+extract = [
+  { run = 'ya pub extract --list %s', desc = "Extraer aquí", for = "unix" },
+]
+
+[open]
+rules = [
+  { url = "*/", use = ["open", "edit", "reveal"] },
+
+  # Código/texto comunes (por extensión, por si el MIME falla). Sin distinguir mayúsculas.
+  { url = "*.{txt,md,markdown,conf,ini,toml,yaml,yml,json,xml,csv,log,sh,bash,zsh,fish,py,js,ts,tsx,jsx,rs,go,c,cpp,h,hpp,java,kt,lua,html,css,scss,sass,sql,env}", use = ["edit", "reveal"] },
+
+  { mime = "text/*", use = ["edit", "reveal"] },
+  { mime = "inode/{empty,x-empty}", use = ["edit", "reveal"] },
+  { mime = "application/{json,javascript,wine-extension-ini,xml}", use = ["edit", "reveal"] },
+
+  # Imágenes
+  { url = "*.{png,jpg,jpeg,gif,webp,svg,bmp,tiff,avif,ico}", use = ["image", "reveal"] },
+  { mime = "image/*", use = ["image", "reveal"] },
+
+  # Audio/video
+  { mime = "{audio,video}/*", use = ["play", "reveal"] },
+
+  # Comprimidos
+  { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", use = ["extract", "reveal"] },
+
+  # PDF
+  { url = "*.pdf", use = ["pdf", "reveal"] },
+  { mime = "application/pdf", use = ["pdf", "reveal"] },
+
+  { url = "*", use = ["open", "edit", "reveal"] },
+]
+
+[tasks]
+bizarre_retry    = 3
+image_alloc      = 536870912
+image_bound      = [0, 0]
+suppress_preload = false

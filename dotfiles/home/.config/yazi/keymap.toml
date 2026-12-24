@@ -1,0 +1,84 @@
+# Yazi keymap
+
+
+[mgr]
+prepend_keymap = [
+  # Navegación rápida
+  { on = [ "g", "h" ], run = "cd ~", desc = "Ir a Home" },
+  { on = [ "g", "c" ], run = "cd ~/.config", desc = "Ir a ~/.config" },
+  { on = [ "g", "d" ], run = "cd ~/Descargas", desc = "Ir a Descargas" },
+  { on = [ "g", "D" ], run = "cd ~/Documentos", desc = "Ir a Documentos" },
+  { on = [ "g", "p" ], run = "cd ~/Imágenes", desc = "Ir a Imágenes" },
+  { on = [ "g", "v" ], run = "cd ~/Vídeos", desc = "Ir a Vídeos" },
+  { on = [ "g", "m" ], run = "cd ~/Música", desc = "Ir a Música" },
+  { on = [ "g", "t" ], run = "cd /tmp", desc = "Ir a /tmp" },
+  { on = [ "g", "r" ], run = "cd /", desc = "Ir a raíz" },
+
+  # Visibilidad y orden
+  { on = [ "." ], run = "hidden toggle", desc = "Mostrar/ocultar ocultos" },
+  { on = [ "s", "n" ], run = "sort natural --dir-first", desc = "Ordenar: natural" },
+  { on = [ "s", "s" ], run = "sort size --dir-first", desc = "Ordenar: tamaño" },
+  { on = [ "s", "m" ], run = "sort mtime --reverse --dir-first", desc = "Ordenar: reciente" },
+  { on = [ "s", "e" ], run = "sort extension --dir-first", desc = "Ordenar: extensión" },
+
+  # Selección y acciones útiles
+  { on = [ "<Space>" ], run = [ "toggle", "arrow next" ], desc = "Seleccionar y bajar" },
+  { on = [ "<C-a>" ], run = "toggle_all --state=on", desc = "Seleccionar todo" },
+  { on = [ "<C-r>" ], run = "toggle_all", desc = "Invertir selección" },
+
+  # Archivos
+  { on = [ "e" ], run = "open --interactive", desc = "Abrir con..." },
+  { on = [ "E" ], run = "shell --block -- ${EDITOR:-nvim} %s", desc = "Editar con $EDITOR" },
+  { on = [ "<Enter>" ], run = "open", desc = "Abrir" },
+  { on = [ "Y" ], run = "unyank", desc = "Cancelar copia/corte" },
+  { on = [ "D" ], run = "remove --permanently", desc = "Eliminar permanentemente" },
+
+  # Copiar rutas
+  { on = [ "c", "p" ], run = "copy path", desc = "Copiar ruta absoluta" },
+  { on = [ "c", "d" ], run = "copy dirpath", desc = "Copiar ruta de carpeta" },
+  { on = [ "c", "n" ], run = "copy filename", desc = "Copiar nombre" },
+  { on = [ "c", "N" ], run = "copy name_without_ext", desc = "Copiar nombre sin extensión" },
+
+  # Shell y utilidades
+  { on = [ ";" ], run = "shell --interactive --block", desc = "Comando en shell" },
+  { on = [ ":" ], run = "shell --interactive", desc = "Comando en shell (sin bloquear)" },
+  { on = [ "w" ], run = "tasks:show", desc = "Ver tareas" },
+  { on = [ "z", "h" ], run = "hidden toggle", desc = "Alternar ocultos" },
+
+  # Crear y renombrar
+  { on = [ "a" ], run = "create", desc = "Crear archivo/carpeta" },
+  { on = [ "r" ], run = "rename --cursor=before_ext", desc = "Renombrar" },
+
+  # Búsqueda/filtrado
+  { on = [ "f" ], run = "filter --smart", desc = "Filtrar" },
+  { on = [ "/" ], run = "find --smart", desc = "Buscar" },
+  { on = [ "n" ], run = "find_arrow", desc = "Siguiente coincidencia" },
+  { on = [ "N" ], run = "find_arrow --previous", desc = "Coincidencia anterior" },
+
+  # Pestañas
+  { on = [ "t" ], run = "tab_create --current", desc = "Nueva pestaña" },
+  { on = [ "[" ], run = "tab_switch -1 --relative", desc = "Pestaña anterior" },
+  { on = [ "]" ], run = "tab_switch 1 --relative", desc = "Pestaña siguiente" },
+
+  # Salir
+  { on = [ "q" ], run = "close", desc = "Cerrar pestaña/salir" },
+  { on = [ "Q" ], run = "quit --no-cwd-file", desc = "Salir sin cambiar cwd" },
+]
+
+[tasks]
+prepend_keymap = [
+  { on = [ "w" ], run = "close", desc = "Cerrar tareas" },
+  { on = [ "<Esc>" ], run = "close", desc = "Cerrar tareas" },
+]
+
+[pick]
+prepend_keymap = [
+  { on = [ "<Esc>" ], run = "close", desc = "Cancelar selección" },
+  { on = [ "<Enter>" ], run = "close --submit", desc = "Confirmar selección" },
+]
+
+[input]
+prepend_keymap = [
+  { on = [ "<Esc>" ], run = "escape", desc = "Salir de modo/Cancelar" },
+  { on = [ "<Enter>" ], run = "close --submit", desc = "Aceptar" },
+]

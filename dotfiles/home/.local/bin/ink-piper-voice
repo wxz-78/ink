@@ -1,0 +1,90 @@
+#!/bin/sh
+# ink-piper-voice — descarga la voz de Piper para piper-pdf (es_AR-daniela-high).
+# Uso: ink-piper-voice [--force]
+#   --force  vuelve a descargar aunque ya exista
+# Descarga en ~/Voces/Piper/, verifica SHA256, reintenta una vez y no sobrescribe
+# si el archivo ya existe y el checksum coincide.
+set -eu
+
+FORCE=0
+case "${1:-}" in
+    --force) FORCE=1 ;;
+    '' ) ;;
+    -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "uso: ink-piper-voice [--force]" >&2; exit 1 ;;
+esac
+
+DEST="${XDG_DATA_HOME:-$HOME}/../Voces/Piper"
+# Respeta la ruta real usada por piper-pdf
+DEST="${INK_PIPER_DIR:-$HOME/Voces/Piper}"
+BASE_URL="${INK_PIPER_BASE_URL:-https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_AR/daniela/high}"
+MODEL="es_AR-daniela-high.onnx"
+JSON="es_AR-daniela-high.onnx.json"
+
+# Checksums SHA256 (fuente: repo Ink, voices.sha256)
+SHA_MODEL="7ceb1fc0dab349418c5b54a639ae9ee595212d7c9ea422220d8419163d5cc985"
+SHA_JSON="aedbf69647e1d754c62ecf8e0366ca5f16af3e768e3c6b5329af6eb6bde3852b"
+
+say() { printf '%s\n' "$*"; }
+err() { printf 'ink-piper-voice: %s\n' "$*" >&2; }
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+fetch() {
+    url=$1 out=$2
+    if have curl; then
+        curl -fL --retry 1 --connect-timeout 15 -o "$out" "$url"
+    elif have wget; then
+        wget -O "$out" "$url"
+    else
+        err "Necesito curl o wget para descargar."
+        return 1
+    fi
+}
+
+check_sha() {
+    file=$1 expected=$2
+    if have sha256sum; then
+        got=$(sha256sum "$file" | awk '{print $1}')
+    elif have shasum; then
+        got=$(shasum -a 256 "$file" | awk '{print $1}')
+    else
+        err "No encuentro sha256sum ni shasum para verificar la descarga."
+        return 1
+    fi
+    [ "$got" = "$expected" ]
+}
+
+download_one() {
+    name=$1 expected=$2 url="$BASE_URL/$1?download=true" dest="$DEST/$1" tmp="$DEST/.${1}.tmp"
+    if [ -f "$dest" ] && [ "$FORCE" -ne 1 ]; then
+        if check_sha "$dest" "$expected"; then
+            say "✔ $name ya existe y el checksum coincide."
+            return 0
+        fi
+        say "! $name existe pero el checksum no coincide; se vuelve a descargar."
+    fi
+
+    mkdir -p "$DEST"
+    attempt=1
+    while [ "$attempt" -le 2 ]; do
+        say "↓ Descargando $name (intento $attempt/2)..."
+        rm -f "$tmp"
+        if fetch "$url" "$tmp" && check_sha "$tmp" "$expected"; then
+            mv -f "$tmp" "$dest"
+            say "✔ $name listo."
+            return 0
+        fi
+        rm -f "$tmp"
+        err "Falló la descarga o el checksum de $name (intento $attempt)."
+        attempt=$((attempt + 1))
+    done
+    err "No se pudo descargar $name. Revisa tu conexión e inténtalo de nuevo."
+    return 1
+}
+
+say "Voz de Piper: $MODEL"
+say "Destino: $DEST"
+download_one "$JSON" "$SHA_JSON"
+download_one "$MODEL" "$SHA_MODEL"
+say "Listo. Abre un PDF con: piper-pdf (o Super+P)."

@@ -1,0 +1,293 @@
+/* Ink — waybar. Píldoras de cromo nocturno Y2K: bisel plateado, brillo holo y acento «sello».
+   Recarga: pkill -SIGUSR2 waybar
+   Paleta: cromo #0b1020 · panel #161c2c · acero #1a2234 · holo #9fc7ff
+           texto #e8edf7 · fuerte #ffffff · tenue #c6d0e3 · apagado #5d6882
+   + UN acento, el «sello». Se cambia con `ink-theme` (Super+C): solo toca la línea @define-color de abajo. */
+@define-color accent #fdfdfd;
+
+* {
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 14px;
+  color: #e8edf7;
+  /* sin desenfoque de fondo (labwc no lo tiene): la sombra del texto mantiene la lectura sobre fondos claros */
+  text-shadow: 0 1px 2px rgba(5, 10, 24, 0.6);
+}
+
+/* Barra totalmente transparente: solo se ven las píldoras cromadas */
+window#waybar {
+  background: transparent;
+}
+
+/* ── Tooltips y menús ─────────────────────────────────────────── */
+tooltip,
+menu {
+  background: rgba(22, 28, 44, 0.96);
+  border: 1px solid rgba(159, 199, 255, 0.33);
+  border-radius: 6px;
+  box-shadow: 0 8px 28px rgba(5, 10, 24, 0.55), inset 0 1px 0 rgba(232, 237, 247, 0.12);
+}
+tooltip label {
+  color: #e8edf7;
+  padding: 4px 6px;
+}
+menu {
+  padding: 4px;
+}
+menuitem {
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: transparent;
+  transition: background 120ms ease-in-out;
+}
+menuitem:hover {
+  background: #9fc7ff;
+  color: #0b1020;
+  text-shadow: none;
+}
+
+/* ── Píldoras de cromo ────────────────────────────────────────── */
+/* Degradado suave de acero + filete superior de luz + sombra inferior: bisel Y2K sin recargar.
+   Los grupos se estilan por su nombre: group/launchers -> #launchers, group/status -> #status */
+#custom-power,
+#launchers,
+#clock,
+#custom-rec,
+#custom-updates,
+#custom-dnd,
+#mpris,
+#sys,
+#tray,
+#workspaces,
+#status {
+  background: linear-gradient(180deg, rgba(37, 50, 74, 0.90), rgba(17, 23, 38, 0.92));
+  border: 1px solid rgba(159, 199, 255, 0.33);
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(232, 237, 247, 0.16), inset 0 -1px 0 rgba(5, 10, 24, 0.65),
+              0 1px 4px rgba(5, 10, 24, 0.35);
+  margin: 0 3px;
+  padding: 0 14px;
+  transition: background 160ms ease-in-out, color 160ms ease-in-out, border-color 160ms ease-in-out;
+}
+
+/* Píldoras de un solo elemento: se iluminan enteras; al pulsar, un poco más */
+#custom-updates:hover,
+#custom-dnd:hover,
+#mpris:hover,
+#clock:hover {
+  background: linear-gradient(180deg, rgba(61, 74, 102, 0.92), rgba(26, 34, 52, 0.94));
+  border-color: rgba(159, 199, 255, 0.48);
+  color: #ffffff;
+}
+#custom-updates:active,
+#custom-dnd:active,
+#mpris:active,
+#clock:active {
+  background: rgba(159, 199, 255, 0.24);
+}
+
+/* Grupos: la píldora queda quieta y se ilumina solo el elemento bajo el cursor (esquinas de 4 px) */
+#launchers,
+#sys,
+#status {
+  padding: 0 4px;
+}
+#custom-term,
+#custom-web,
+#custom-files,
+#idle_inhibitor,
+#custom-clip,
+#bluetooth,
+#network,
+#pulseaudio,
+#battery,
+#cpu,
+#memory,
+#temperature {
+  margin: 4px 1px;
+  padding: 0 10px;
+  border-radius: 4px;
+  background: transparent;
+  transition: background 140ms ease-in-out, color 140ms ease-in-out;
+}
+#custom-term:hover,
+#custom-web:hover,
+#custom-files:hover,
+#idle_inhibitor:hover,
+#custom-clip:hover,
+#bluetooth:hover,
+#network:hover,
+#pulseaudio:hover,
+#battery:hover,
+#cpu:hover,
+#memory:hover,
+#temperature:hover {
+  background: rgba(159, 199, 255, 0.14);
+  color: #ffffff;
+}
+#custom-term:active,
+#custom-web:active,
+#custom-files:active,
+#idle_inhibitor:active,
+#custom-clip:active,
+#bluetooth:active,
+#network:active,
+#pulseaudio:active,
+#battery:active,
+#cpu:active,
+#memory:active,
+#temperature:active {
+  background: rgba(159, 199, 255, 0.24);
+}
+
+/* Botón de sesión = el sello: cuadrado de cromo, relleno con el acento y símbolo en tinta */
+#custom-power {
+  background: @accent;
+  border: 1px solid alpha(#ffffff, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1px 0 rgba(11, 16, 32, 0.35);
+  color: #0b1020;
+  text-shadow: none;
+  font-size: 16px;
+  min-width: 38px;
+  padding: 0;
+}
+#custom-power:hover {
+  background: shade(@accent, 1.15);
+}
+#custom-power:active {
+  background: shade(@accent, 0.85);
+}
+
+/* Lanzadores: iconos un punto más grandes que el texto */
+#custom-term,
+#custom-web,
+#custom-files {
+  color: #c6d0e3;
+  font-size: 16px;
+}
+
+/* Escritorios: puntos; el actual toma el acento */
+#workspaces {
+  padding: 0 6px;
+}
+#workspaces button {
+  background: transparent;
+  color: #5d6882;
+  font-size: 9px;
+  padding: 0 5px;
+  margin: 4px 1px;
+  border-radius: 4px;
+  transition: color 140ms ease-in-out, background 140ms ease-in-out;
+}
+#workspaces button:hover {
+  background: rgba(159, 199, 255, 0.14);
+  color: #ffffff;
+}
+#workspaces button.active {
+  color: @accent;
+}
+
+/* Reloj: la misma mono del escritorio; cifras de ancho fijo y alineadas (no «bailan» al cambiar el minuto) */
+#clock {
+  font-feature-settings: "tnum 1, lnum 1";
+  font-weight: bold;
+  color: #f5f8ff;
+  padding: 0 18px;
+  border-bottom-color: alpha(@accent, 0.55);
+}
+
+/* Bandeja: iconos inactivos atenuados, los que piden atención resaltan */
+#tray {
+  padding: 0 8px;
+}
+#tray > .passive {
+  -gtk-icon-effect: dim;
+}
+#tray > .needs-attention {
+  -gtk-icon-effect: highlight;
+}
+
+/* Grabando: píldora de acento parpadeante */
+#custom-rec.on {
+  background: @accent;
+  color: #0b1020;
+  text-shadow: none;
+  animation: parpadeo 1.4s ease-in-out infinite;
+}
+
+/* Actualizaciones pendientes: texto fuerte (se oculta solo cuando no hay) */
+#custom-updates.pending {
+  color: @accent;
+}
+
+/* No molestar: visible en la barra, gris cuando está apagado y de acento cuando está activo */
+#custom-dnd.off {
+  color: #5d6882;
+}
+#custom-dnd.on {
+  color: @accent;
+}
+
+/* Música: en pausa se apaga; sonando, el icono toma el brillo del cromo */
+#mpris {
+  padding: 0 14px;
+}
+#mpris.playing {
+  color: #ffffff;
+}
+#mpris.paused {
+  color: #5d6882;
+}
+
+/* Cajón de rendimiento: la temperatura alta se pone en el acento */
+#temperature.critical {
+  color: @accent;
+  font-weight: bold;
+}
+
+/* Estado: reposo, Bluetooth, red y volumen. Apagado/sin conexión = gris; reposo bloqueado = blanco */
+#network.disconnected,
+#pulseaudio.muted,
+#bluetooth.off,
+#idle_inhibitor.deactivated {
+  color: #5d6882;
+}
+#idle_inhibitor.activated,
+#bluetooth.connected {
+  color: #ffffff;
+}
+
+/* Batería (dentro de la píldora de estado): sin color, el brillo marca la gravedad */
+#battery.charging,
+#battery.plugged {
+  color: #ffffff;
+}
+#battery.warning:not(.charging) {
+  color: @accent;
+  background: alpha(@accent, 0.14);
+}
+#battery.critical:not(.charging) {
+  color: #ffffff;
+  font-weight: bold;
+  animation-name: blink;
+  animation-duration: 0.8s;
+  animation-timing-function: steps(2);
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@keyframes parpadeo {
+  50% {
+    opacity: 0.32;
+  }
+}
+
+@keyframes blink {
+  to {
+    background-color: @accent;
+    color: #0b1020;
+    text-shadow: none;
+  }
+}

@@ -1,0 +1,64 @@
+# Ink — tema de labwc. Cromo nocturno Y2K: tinta azulada, bisel plateado y un filete de acento marca el foco.
+# Suave y legible: nada de neón ni gradientes cargados, solo metales fríos y un brillo holo discreto.
+# El acento se cambia con `ink-theme` (Super+C): no lo edites a mano aquí.
+# Redondeo: <cornerRadius> en rc.xml.
+
+border.width: 2
+window.titlebar.padding.width: 16
+window.titlebar.padding.height: 7
+window.label.text.justify: Center
+
+# Ventanas: bisel de acento en la enfocada, acero apagado en la inactiva
+window.active.border.color: #fdfdfd
+window.inactive.border.color: #2a3348
+window.active.title.bg.color: #1a2234
+window.inactive.title.bg.color: #111726
+window.active.label.text.color: #e8edf7
+window.inactive.label.text.color: #8d99b3
+
+window.button.width: 20
+window.button.height: 20
+window.button.spacing: 8
+window.button.hover.bg.color: #9fc7ff33
+window.button.hover.bg.corner-radius: 4
+
+window.active.button.unpressed.image.color: #c6d0e3
+window.active.button.hover.image.color: #fdfdfd
+window.inactive.button.unpressed.image.color: #5d6882
+
+window.active.shadow.size: 38
+window.inactive.shadow.size: 22
+window.active.shadow.color: #050a18c0
+window.inactive.shadow.color: #050a1870
+
+# Menús: panel cromado con fila activa de acero azulado
+menu.border.width: 1
+menu.border.color: #9fc7ff55
+menu.width.min: 200
+menu.items.padding.x: 16
+menu.items.padding.y: 8
+menu.items.bg.color: #161c2cf5
+menu.items.text.color: #e8edf7
+menu.items.active.bg.color: #25324a
+menu.items.active.text.color: #ffffff
+menu.separator.color: #2a3348
+menu.separator.padding.width: 12
+menu.separator.padding.height: 6
+menu.title.bg.color: #1a2234f5
+menu.title.text.color: #e8edf7
+
+# OSD y selector de ventanas (Alt+Tab)
+osd.bg.color: #161c2cee
+osd.border.color: #9fc7ff55
+osd.border.width: 1
+osd.label.text.color: #e8edf7
+osd.window-switcher.style-classic.item.active.bg.color: #25324acc
+osd.window-switcher.style-classic.item.active.border.color: #fdfdfd
+osd.workspace-switcher.boxes.width: 18
+osd.workspace-switcher.boxes.height: 18
+
+# Zonas de encaje: velo azul holo con filete de acento
+snapping.overlay.edge.bg.color: #9fc7ff26
+snapping.overlay.region.bg.color: #9fc7ff1c
+snapping.overlay.edge.border.color: #fdfdfd
+snapping.overlay.region.border.color: #fdfdfd

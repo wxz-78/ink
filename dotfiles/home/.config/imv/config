@@ -1,0 +1,8 @@
+# Ink — imv. Cromo nocturno Y2K, texto plateado.
+[options]
+background = 0b1020
+scaling_mode = shrink
+overlay_font = JetBrainsMono Nerd Font:10
+overlay_text_color = e8edf7
+overlay_background_color = 161c2c
+overlay_background_alpha = ee

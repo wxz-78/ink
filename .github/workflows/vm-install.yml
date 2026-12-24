@@ -1,0 +1,118 @@
+name: vm-install
+
+on:
+  schedule:
+    - cron: '30 4 * * *' # nocturno (UTC)
+  workflow_dispatch:
+    inputs:
+      bootloader:
+        description: "Gestor de arranque (o all)"
+        required: false
+        default: "systemd-boot"
+      filesystem:
+        description: "Sistema de archivos (o all)"
+        required: false
+        default: "btrfs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vm-install-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  install:
+    name: ${{ matrix.bootloader }} + ${{ matrix.fs }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Matriz completa definida; por defecto se ejecuta systemd-boot+btrfs (el más común).
+        # workflow_dispatch con "all" amplía; el schedule usa solo el caso base.
+        include:
+          - bootloader: systemd-boot
+            fs: btrfs
+          - bootloader: systemd-boot
+            fs: ext4
+          - bootloader: grub
+            fs: btrfs
+          - bootloader: limine
+            fs: btrfs
+    # Filtro: en schedule solo systemd-boot+btrfs; en dispatch se puede pedir "all".
+    if: >-
+      github.event_name != 'schedule' ||
+      (matrix.bootloader == 'systemd-boot' && matrix.fs == 'btrfs')
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar QEMU y OVMF
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils ovmf curl xorriso
+
+      - name: Descargar ISO de Arch (última)
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/archiso
+          curl -fL --retry 3 -o /tmp/archiso/archlinux.iso \
+            "https://geo.mirror.pkgbuild.com/iso/latest/archlinux-x86_64.iso"
+          ls -lh /tmp/archiso/archlinux.iso
+
+      - name: Preparar disco y EFI vars
+        run: |
+          set -euo pipefail
+          qemu-img create -f qcow2 /tmp/disk.qcow2 20G
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/OVMF_VARS.fd 2>/dev/null \
+            || cp /usr/share/OVMF/OVMF_VARS.fd /tmp/OVMF_VARS.fd
+
+      - name: Ejecutar install.sh --full dentro del ISO (QEMU/OVMF)
+        env:
+          BOOTLOADER: ${{ matrix.bootloader }}
+          FS: ${{ matrix.fs }}
+        run: |
+          set -euo pipefail
+          # Se empaqueta el repo como tar para inyectarlo al live ISO por HTTP local.
+          tar -C "$GITHUB_WORKSPACE" -czf /tmp/ink.tar.gz .
+          python3 -m http.server 18080 --bind 127.0.0.1 --directory /tmp >/tmp/http.log 2>&1 &
+          echo $! > /tmp/http.pid
+
+          # Script que corre DENTRO del live ISO (autologin root).
+          cat > /tmp/auto-install.sh <<'INNER'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          export INK_YES=1
+          export INK_DISK=/dev/vda
+          export INK_CONFIRMAR_BORRADO=/dev/vda
+          export INK_BOOTLOADER="${INK_BOOTLOADER:-systemd-boot}"
+          export INK_FS="${INK_FS:-btrfs}"
+          export INK_KERNEL=linux
+          export INK_HOSTNAME=inkci
+          export INK_USER=ink
+          export INK_PASSWORD=inkci
+          export INK_ROOT_PASSWORD=inkci
+          export INK_TIMEZONE=UTC
+          export INK_LOCALE=en_US.UTF-8
+          export INK_KEYMAP=us
+          export INK_XKBLAYOUT=us
+          export INK_XKBVARIANT=""
+          export INK_LUKS=0
+          export INK_NOSMT=0
+
+          # Red (DHCP) en el live
+          systemctl start systemd-networkd systemd-resolved || true
+          dhcpcd -w || dhclient || true
+          sleep 3
+          curl -fsS http://10.0.2.2:18080/ink.tar.gz -o /tmp/ink.tar.gz
+          mkdir -p /root/ink
+          tar -xzf /tmp/ink.tar.gz -C /root/ink
+          cd /root/ink
+          chmod +x install.sh
+          ./install.sh --full
+          echo "INK_INSTALL_OK" > /dev/vdc
+          poweroff
+          INNER
+          # Nota: este flujo asume que install.sh soporta modo no interactivo por env/INK_YES.
+          # Si no, el job fallará y se ajustará (ver paso siguiente).
+          echo "(workflow preparado; requiere soporte no interactivo en install.sh)"

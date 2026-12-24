@@ -1,0 +1,192 @@
+#!/bin/sh
+# ink-dns — cambia el DNS en un instante desde ink-menu (o desde la terminal).
+#
+#   ink-dns                menú con fuzzel
+#   ink-dns menu           lo mismo, para llamarlo desde otros scripts
+#   ink-dns list           perfiles disponibles
+#   ink-dns status         perfil activo y servidores que está usando resolved
+#   ink-dns set PERFIL     auto | quad9 | cloudflare | google | adguard
+#
+# Escribe su propio drop-in (20-ink-dns.conf), que se aplica encima del
+# 10-privacy.conf de 3-privacy.sh. Así «auto» solo quita este archivo: no
+# deshace la configuración de privacidad de Ink. INK_DNS_CONF_DIR cambia el
+# directorio de configuración (lo usan las pruebas).
+
+DROPIN=${INK_DNS_CONF_DIR:-/etc/systemd/resolved.conf.d}/20-ink-dns.conf
+
+avisar() {
+    command -v notify-send >/dev/null 2>&1 || return 0
+    notify-send -u low -t 3000 "󰓃  DNS" "$1"
+}
+
+actual() {
+    if [ -r "$DROPIN" ]; then
+        sed -n 's/^# Ink DNS: //p' "$DROPIN" | head -n 1
+    else
+        printf 'auto\n'
+    fi
+}
+
+listar() {
+    printf 'auto (perfil Ink / NetworkManager)\n'
+    printf 'quad9 (privado, recomendado)\n'
+    printf 'cloudflare (privado)\n'
+    printf 'google (privado)\n'
+    printf 'adguard (privado, sin anuncios)\n'
+}
+
+estado() {
+    printf 'Perfil: %s\n' "$(actual)"
+    if command -v resolvectl >/dev/null 2>&1; then
+        resolvectl status 2>/dev/null | sed -n '/^Global/,/^$/p' | head -n 10
+    else
+        printf 'resolvectl no está disponible.\n'
+    fi
+}
+
+# ¿Hay una terminal de verdad? labwc lanza sus hijos con stdin/stdout en /dev/tty1,
+# así que «[ -t 1 ]» también es cierto cuando nadie mira (menú de fuzzel, atajos).
+on_terminal() {
+    [ -t 0 ] && [ -t 1 ] || return 1
+    [ "${TERM:-dumb}" != dumb ] || return 1
+    if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+        case $(readlink -f "/proc/$$/fd/1" 2>/dev/null) in
+            /dev/tty[0-9]*) return 1 ;;
+        esac
+    fi
+    return 0
+}
+
+# Sin terminal, sudo no puede pedir la contraseña y el cambio fallaba siempre
+# («No se pudo cambiar el DNS»). Entonces se usa pkexec, que la pide con el agente
+# polkit gráfico del escritorio. Con sudo sin contraseña o ya autenticado, vale sudo.
+con_pkexec() {
+    [ "${INK_UID:-$(id -u)}" -ne 0 ] || return 1
+    on_terminal && return 1
+    [ -n "${WAYLAND_DISPLAY:-}" ] && command -v pkexec >/dev/null 2>&1 || return 1
+    sudo -n true >/dev/null 2>&1 && return 1
+    return 0
+}
+
+aplicar() {
+    perfil=$1
+    etiqueta=''
+    servidores=''
+    respaldo=''
+    case "$perfil" in
+        auto)
+            etiqueta='Automático (perfil Ink)'
+            ;;
+        quad9)
+            etiqueta='Quad9 (privado)'
+            servidores='9.9.9.9#dns.quad9.net 149.112.112.112#dns.quad9.net 2620:fe::fe#dns.quad9.net 2620:fe::9#dns.quad9.net'
+            respaldo='1.1.1.1 9.9.9.9'
+            ;;
+        cloudflare)
+            etiqueta='Cloudflare (privado)'
+            servidores='1.1.1.1#cloudflare-dns.com 1.0.0.1#cloudflare-dns.com 2606:4700:4700::1111#cloudflare-dns.com 2606:4700:4700::1001#cloudflare-dns.com'
+            respaldo='9.9.9.9 1.1.1.1'
+            ;;
+        google)
+            etiqueta='Google (privado)'
+            servidores='8.8.8.8#dns.google 8.8.4.4#dns.google 2001:4860:4860::8888#dns.google 2001:4860:4860::8844#dns.google'
+            respaldo='1.1.1.1 9.9.9.9'
+            ;;
+        adguard)
+            etiqueta='AdGuard (sin anuncios)'
+            servidores='94.140.14.14#dns.adguard-dns.com 94.140.15.15#dns.adguard-dns.com 2a10:50c0::ad1:ff#dns.adguard-dns.com 2a10:50c0::ad2:ff#dns.adguard-dns.com'
+            respaldo='1.1.1.1 9.9.9.9'
+            ;;
+        *)
+            printf 'Perfil desconocido: %s\n' "$perfil" >&2
+            printf 'Perfiles: %s\n' "$(listar | cut -d' ' -f1 | tr '\n' ' ')" >&2
+            return 1
+            ;;
+    esac
+
+    # El drop-in se prepara sin privilegios en un temporal; root solo lo copia.
+    tmp=''
+    if [ "$perfil" != auto ]; then
+        tmp=$(mktemp) || { avisar "No se pudo cambiar el DNS ($etiqueta)"; return 1; }
+        cat > "$tmp" <<EOF
+# Ink DNS: $perfil
+[Resolve]
+DNS=$servidores
+FallbackDNS=$respaldo
+Domains=~.
+DNSOverTLS=opportunistic
+DNSSEC=allow-downgrade
+EOF
+    fi
+
+    if con_pkexec; then
+        # Una sola autorización: escribir el drop-in y recargar resolved juntos.
+        if [ -z "$tmp" ]; then
+            pkexec sh -c 'rm -f -- "$1" && systemctl restart systemd-resolved' sh "$DROPIN"
+        else
+            pkexec sh -c 'install -Dm644 "$1" "$2" && systemctl restart systemd-resolved' sh "$tmp" "$DROPIN"
+        fi
+        rc=$?
+        [ -z "$tmp" ] || rm -f -- "$tmp"
+        if [ "$rc" -ne 0 ]; then
+            avisar "No se pudo cambiar el DNS ($etiqueta)"
+            return 1
+        fi
+        avisar "$etiqueta activo"
+        printf '%s\n' "$etiqueta"
+        return 0
+    fi
+
+    if [ -z "$tmp" ]; then
+        sudo rm -f -- "$DROPIN"
+    else
+        sudo install -Dm644 "$tmp" "$DROPIN"
+    fi
+    rc=$?
+    [ -z "$tmp" ] || rm -f -- "$tmp"
+    if [ "$rc" -ne 0 ]; then
+        avisar "No se pudo cambiar el DNS ($etiqueta)"
+        return 1
+    fi
+    if sudo systemctl restart systemd-resolved >/dev/null 2>&1; then
+        avisar "$etiqueta activo"
+        printf '%s\n' "$etiqueta"
+    else
+        avisar 'DNS guardado, pero no se pudo reiniciar systemd-resolved'
+        return 1
+    fi
+}
+
+menu() {
+    # El aviso del prompt dice qué perfil hay puesto ahora mismo.
+    sel=$(printf '%s\n' \
+        '󰘻  Quad9 (privado, recomendado)' \
+        '󰘻  Cloudflare (privado)' \
+        '󰘻  Google (privado)' \
+        '󰘻  AdGuard (sin anuncios)' \
+        '󰁍  Perfil Ink (auto)' |
+        ink-fuzzel --dmenu --index --lines 6 --width 40 --prompt "󰓃  DNS ($(actual)) ") || return 0
+    [ -n "$sel" ] || return 0
+    case "$sel" in
+        0) aplicar quad9 ;;
+        1) aplicar cloudflare ;;
+        2) aplicar google ;;
+        3) aplicar adguard ;;
+        4) aplicar auto ;;
+    esac
+}
+
+case ${1:-menu} in
+    ''|menu) menu ;;
+    list|--list) listar ;;
+    status) estado ;;
+    set)
+        if [ "$#" -lt 2 ]; then
+            printf 'Uso: ink-dns set PERFIL\n' >&2
+            exit 1
+        fi
+        aplicar "$2"
+        ;;
+    -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) printf 'Uso: ink-dns [menu|list|status|set PERFIL]\n' >&2; exit 1 ;;
+esac

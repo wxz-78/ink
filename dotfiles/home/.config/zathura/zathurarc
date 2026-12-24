@@ -1,0 +1,30 @@
+# Ink — zathura. Papel de cromo nocturno Y2K, tinta plateada (Ctrl+r alterna los colores originales del PDF).
+set font                    "JetBrainsMono Nerd Font 10"
+set guioptions              "s"
+set selection-clipboard     clipboard
+set adjust-open             best-fit
+set page-padding            8
+
+set recolor                 true
+set recolor-keephue         false
+set recolor-lightcolor      "#0b1020"
+set recolor-darkcolor       "#e8edf7"
+
+set default-bg              "#0b1020"
+set default-fg              "#e8edf7"
+set statusbar-bg            "#161c2c"
+set statusbar-fg            "#c6d0e3"
+set inputbar-bg             "#161c2c"
+set inputbar-fg             "#e8edf7"
+set notification-bg         "#161c2c"
+set notification-fg         "#e8edf7"
+set notification-error-bg   "#fdfdfd"
+set notification-error-fg   "#0b1020"
+set notification-warning-bg "#9fc7ff"
+set notification-warning-fg "#0b1020"
+set highlight-color         "#fdfdfd55"
+set highlight-active-color  "#fdfdfd99"
+set completion-bg           "#161c2c"
+set completion-fg           "#8d99b3"
+set completion-highlight-bg "#fdfdfd"
+set completion-highlight-fg "#0b1020"

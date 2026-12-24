@@ -1,0 +1,188 @@
+# Ink — tema oscuro de Yazi (neutros grises + acento tinta)
+# Acorde al dotfile Ink: monocromo en grises con un solo acento («sello»).
+# Paleta: base #0b1020 · panel #161c2c · superficie #25324a · elevado #1a2234 · borde #2a3348
+#         texto #e8edf7 · fuerte #f5f8ff · tenue #c6d0e3 · apagado #5d6882
+#         acento #fdfdfd (sello) · acento suave #9fc7ff
+#         marcas (tenues): copiado #9ec9b8 · cortado #c995a8 · seleccionado #d4bc8a
+# No se define fondo en el panel principal: se respeta el fondo de tu terminal.
+
+[mgr]
+cwd = { fg = "#fdfdfd", bold = true }
+
+# Fila bajo el cursor
+hovered = { fg = "#0b1020", bg = "#fdfdfd", bold = true }
+
+# Búsqueda
+find_keyword  = { fg = "#f5f8ff", bold = true, italic = true, underline = true }
+find_position = { fg = "#9fc7ff", bg = "reset", italic = true }
+
+# Marcadores
+marker_copied   = { fg = "#9ec9b8", bg = "#9ec9b8" }
+marker_cut      = { fg = "#c995a8", bg = "#c995a8" }
+marker_marked   = { fg = "#fdfdfd", bg = "#fdfdfd" }
+marker_selected = { fg = "#d4bc8a", bg = "#d4bc8a" }
+
+# Contadores (esquina superior derecha)
+count_copied   = { fg = "#0b1020", bg = "#9ec9b8", bold = true }
+count_cut      = { fg = "#0b1020", bg = "#c995a8", bold = true }
+count_selected = { fg = "#0b1020", bg = "#d4bc8a", bold = true }
+
+# Bordes
+border_symbol = "│"
+border_style  = { fg = "#2a3348" }
+
+# Resaltado de código
+syntect_theme = ""
+
+[indicator]
+parent  = { fg = "#e8edf7", bg = "#1a2234" }
+current = { fg = "#0b1020", bg = "#fdfdfd", bold = true }
+preview = { underline = true }
+padding = { open = "", close = "" }
+
+[tabs]
+active    = { fg = "#0b1020", bg = "#fdfdfd", bold = true }
+inactive  = { fg = "#c6d0e3", bg = "#1a2234" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "#0b1020", bg = "#fdfdfd", bold = true }
+normal_alt  = { fg = "#fdfdfd", bg = "#1a2234" }
+
+select_main = { fg = "#0b1020", bg = "#9ec9b8", bold = true }
+select_alt  = { fg = "#9ec9b8", bg = "#1a2234" }
+
+unset_main = { fg = "#0b1020", bg = "#c995a8", bold = true }
+unset_alt  = { fg = "#c995a8", bg = "#1a2234" }
+
+[status]
+overall   = { fg = "#e8edf7", bg = "#161c2c" }
+# Separadores redondeados (requieren Nerd Font). Para quitarlos: open = "", close = ""
+sep_left  = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+
+# Permisos
+perm_sep   = { fg = "#5d6882" }
+perm_type  = { fg = "#fdfdfd" }
+perm_read  = { fg = "#d4bc8a" }
+perm_write = { fg = "#c995a8" }
+perm_exec  = { fg = "#9ec9b8" }
+
+# Progreso
+progress_label  = { fg = "#e8edf7", bold = true }
+progress_normal = { fg = "#fdfdfd", bg = "#1a2234" }
+progress_error  = { fg = "#c995a8", bg = "#1a2234" }
+
+[which]
+cols            = 3
+mask            = { bg = "#161c2c" }
+cand            = { fg = "#9fc7ff" }
+rest            = { fg = "#5d6882" }
+desc            = { fg = "#e8edf7" }
+separator       = "  "
+separator_style = { fg = "#2a3348" }
+
+[confirm]
+border     = { fg = "#fdfdfd" }
+title      = { fg = "#fdfdfd", bold = true }
+body       = { fg = "#e8edf7" }
+list       = { fg = "#c6d0e3" }
+btn_yes    = { fg = "#0b1020", bg = "#fdfdfd", bold = true }
+btn_no     = { fg = "#e8edf7", bg = "#1a2234" }
+btn_labels = ["  Sí  ", "  No  "]
+
+[spot]
+border   = { fg = "#fdfdfd" }
+title    = { fg = "#fdfdfd", bold = true }
+tbl_col  = { fg = "#9fc7ff", bold = true }
+tbl_cell = { fg = "#0b1020", bg = "#fdfdfd" }
+
+[notify]
+title_info  = { fg = "#fdfdfd", bold = true }
+title_warn  = { fg = "#d4bc8a", bold = true }
+title_error = { fg = "#c995a8", bold = true }
+
+[pick]
+border   = { fg = "#fdfdfd" }
+active   = { fg = "#0b1020", bg = "#fdfdfd", bold = true }
+inactive = { fg = "#e8edf7" }
+
+[input]
+border   = { fg = "#fdfdfd" }
+title    = { fg = "#fdfdfd", bold = true }
+value    = { fg = "#e8edf7" }
+selected = { fg = "#0b1020", bg = "#9fc7ff" }
+
+[cmp]
+border   = { fg = "#2a3348" }
+active   = { fg = "#0b1020", bg = "#fdfdfd", bold = true }
+inactive = { fg = "#e8edf7" }
+
+[tasks]
+border  = { fg = "#2a3348" }
+title   = { fg = "#fdfdfd", bold = true }
+hovered = { fg = "#0b1020", bg = "#fdfdfd", bold = true }
+
+[help]
+on      = { fg = "#9fc7ff", bold = true }
+run     = { fg = "#fdfdfd" }
+desc    = { fg = "#e8edf7" }
+hovered = { fg = "#0b1020", bg = "#fdfdfd", bold = true }
+footer  = { fg = "#e8edf7", bg = "#1a2234" }
+
+[filetype]
+rules = [
+  # Directorios y estados especiales
+  { url = "*/", fg = "#fdfdfd", bold = true },
+  { url = "*", is = "link",   fg = "#9fc7ff", italic = true },
+  { url = "*", is = "orphan", fg = "#c995a8", crossed = true },
+  { url = "*", is = "exec",   fg = "#9ec9b8", bold = true },
+
+  # Archivos especiales por nombre (se compara la ruta completa, de ahí el "*/")
+  { url = "*/.git*",        fg = "#5d6882" },
+  { url = "*/README*",      fg = "#d4bc8a", bold = true },
+  { url = "*/LICENSE*",     fg = "#d4bc8a" },
+  { url = "*/Dockerfile*",  fg = "#c6d0e3" },
+  { url = "*/Makefile",     fg = "#d4bc8a" },
+
+  # Documentos
+  { url = "*.{md,markdown,txt,rst}", fg = "#e8edf7" },
+  { url = "*.pdf",                   fg = "#c995a8" },
+
+  # Configuración y datos
+  { url = "*.{toml,yaml,yml,json,xml,ini,conf,env}", fg = "#d4bc8a" },
+  { url = "*.csv",                                   fg = "#9ec9b8" },
+  { url = "*.lock",                                  fg = "#5d6882" },
+
+  # Código
+  { url = "*.rs",                fg = "#d4bc8a" },
+  { url = "*.go",                fg = "#9fc7ff" },
+  { url = "*.py",                fg = "#d4bc8a" },
+  { url = "*.{js,jsx}",          fg = "#d4bc8a" },
+  { url = "*.{ts,tsx}",          fg = "#c6d0e3" },
+  { url = "*.lua",               fg = "#9fc7ff" },
+  { url = "*.{sh,bash,zsh,fish}", fg = "#9ec9b8" },
+  { url = "*.{html,css,scss}",   fg = "#9fc7ff" },
+
+  # Comprimidos
+  { url = "*.{zip,tar,gz,xz,7z,rar,zst,bz2}", fg = "#b9a8dc" },
+
+  # Imágenes
+  { url = "*.{png,jpg,jpeg,gif,webp,svg,bmp,avif,ico,tiff}", fg = "#9fc7ff" },
+
+  # Audio y video
+  { url = "*.{mp3,flac,wav,ogg,opus,m4a}", fg = "#9fc7ff" },
+  { url = "*.{mp4,mkv,webm,mov,avi}",      fg = "#9fc7ff" },
+
+  # Por MIME (respaldo si la extensión no coincide)
+  { mime = "image/*",          fg = "#9fc7ff" },
+  { mime = "{audio,video}/*",  fg = "#9fc7ff" },
+  { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#b9a8dc" },
+  { mime = "application/pdf",  fg = "#c995a8" },
+  { mime = "text/*",           fg = "#e8edf7" },
+  { mime = "inode/{empty,x-empty}", fg = "#5d6882" },
+
+  # Resto
+  { url = "*", fg = "#c6d0e3" },
+]

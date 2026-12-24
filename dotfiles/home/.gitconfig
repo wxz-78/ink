@@ -1,0 +1,65 @@
+[user]
+	name = wxz-78
+	email = danielkaleth087@gmail.com
+
+[core]
+	editor = nvim
+	pager = less -FRX
+
+[init]
+	defaultBranch = main
+
+[pull]
+	rebase = false
+
+[push]
+	default = simple
+	autoSetupRemote = true
+	followTags = true
+
+[fetch]
+	prune = true
+	pruneTags = true
+
+[rebase]
+	autoStash = true
+	autoSquash = true
+	updateRefs = true
+
+[rerere]
+	enabled = true
+
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	colorMovedWS = allow-indentation-change
+	mnemonicPrefix = true
+	renames = true
+
+[merge]
+	conflictStyle = zdiff3
+
+[color]
+	ui = auto
+
+[commit]
+	verbose = true
+
+[branch]
+	sort = -committerdate
+
+[tag]
+	sort = version:refname
+
+[help]
+	autocorrect = prompt
+
+[alias]
+	st = status -sb
+	lg = log --oneline --graph --decorate -20
+	last = log -1 --stat
+	uncommit = reset --soft HEAD~1
+
+# Ajustes locales de esta máquina (p. ej. otro correo en el trabajo). Si no existe, se ignora.
+[include]
+	path = ~/.gitconfig.local

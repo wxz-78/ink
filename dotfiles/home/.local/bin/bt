@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# bt — abre el gestor de Bluetooth (bluetui) tras asegurarse de que la radio ni está bloqueada ni apagada.
+# Por qué: tras arrancar, la radio puede quedar «Soft blocked» (el estado lo recuerda el firmware/EC del portátil o TLP)
+# y bluetui no puede conectar nada hasta hacer `rfkill unblock bluetooth`. Aquí se hace solo.
+# Un bloqueo «Hard» (interruptor físico o tecla Fn de modo avión) no se puede quitar por software: se avisa.
+notify() { notify-send -u normal "󰂯  Bluetooth" "$1" 2>/dev/null || printf '%s\n' "$1" >&2; }
+
+if command -v rfkill >/dev/null 2>&1 && rfkill list bluetooth 2>/dev/null | grep -q 'Soft blocked: yes'; then
+  rfkill unblock bluetooth 2>/dev/null || notify "No pude quitar el bloqueo: ejecuta  sudo rfkill unblock bluetooth"
+  sleep 0.5
+fi
+if rfkill list bluetooth 2>/dev/null | grep -q 'Hard blocked: yes'; then
+  notify "Bluetooth bloqueado por hardware: usa el interruptor o la tecla Fn de modo avión."
+  exit 1
+fi
+command -v bluetoothctl >/dev/null 2>&1 || { notify "bluez no está instalado (./install.sh)."; exit 1; }
+timeout 5 bluetoothctl power on >/dev/null 2>&1 || true   # enciende el controlador si estaba apagado
+if command -v bluetui >/dev/null 2>&1; then exec foot -T Bluetooth -e bluetui; fi
+notify "Falta bluetui. Instálalo con: paru -S bluetui (o tu ayudante AUR)."

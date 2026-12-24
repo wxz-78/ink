@@ -1,0 +1,49 @@
+#!/bin/sh
+# ink-net — red en un vistazo: IP, puerta, DNS y si el DNS va cifrado.
+#
+#   ink-net          muestra el estado (y lo avisa por notification)
+#   ink-net check    además comprueba si hay salida a Internet
+# Se llama desde «Red y audio» en ink-menu: no necesita abrir una terminal.
+
+modo=${1:-show}
+case "$modo" in
+    show|'') ;;
+    check) ;;
+    -h|--help) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) printf 'Uso: ink-net [show|check]\n' >&2; exit 1 ;;
+esac
+
+ipv4=$(ip -brief -4 address show scope global 2>/dev/null |
+       awk '{a = a (a ? " " : "") $3} END {print a}')
+puerta=$(ip route show default 2>/dev/null | awk '/^default/ {print $3; exit}')
+estado_resolved=$(resolvectl status 2>/dev/null || true)
+dns=$(printf '%s\n' "$estado_resolved" |
+      sed -n 's/^[[:space:]]*DNS Servers:[[:space:]]*//p' | tr '\n' ' ' | sed 's/ $//')
+# systemd-resolved reciente lo muestra dentro de «Protocols: … +DNSOverTLS …»
+# (mismo criterio que ink-doctor), no como una línea «DNSOverTLS:» aparte.
+if printf '%s\n' "$estado_resolved" | grep -q '+DNSOverTLS'; then
+    dot='sí (DoT)'
+else
+    dot='no'
+fi
+
+salida=''
+if [ "$modo" = check ]; then
+    if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 5 -o /dev/null https://archlinux.org; then
+        salida='Internet: OK'
+    else
+        salida='Internet: sin conexión'
+    fi
+fi
+
+printf 'IP:     %s\n' "${ipv4:-ninguna}"
+printf 'Puerta: %s\n' "${puerta:-ninguna}"
+printf 'DNS:    %s\n' "${dns:-ninguno}"
+printf 'DoT:    %s\n' "${dot:-desconocido}"
+[ -n "$salida" ] && printf '%s\n' "$salida"
+
+if command -v notify-send >/dev/null 2>&1; then
+    notify-send -u low -t 5000 "󰤨  Red" "IP: ${ipv4:-ninguna}
+DNS: ${dns:-ninguno}
+DoT: ${dot:-desconocido}${salida:+ · $salida}"
+fi

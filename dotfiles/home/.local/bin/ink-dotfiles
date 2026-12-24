@@ -1,0 +1,25 @@
+#!/bin/sh
+# ink-dotfiles — aplicar, simular, listar o restaurar los dotfiles de Ink.
+#
+#   ink-dotfiles [apply|dry-run|list|restore [COPIA]]
+# Busca el repo en ~/ink; define INK_REPO si está en otra ruta.
+
+repo=${INK_REPO:-$HOME/ink}
+if [ ! -x "$repo/install.sh" ]; then
+    printf 'No encuentro %s/install.sh (define INK_REPO si está en otra ruta).\n' "$repo" >&2
+    exit 1
+fi
+
+case ${1:-apply} in
+    apply)   exec "$repo/install.sh" --dotfiles-only ;;
+    dry-run) exec "$repo/install.sh" --dotfiles-only --dry-run ;;
+    list)    exec "$repo/install.sh" --list ;;
+    restore)
+        if [ -n "${2:-}" ]; then
+            exec "$repo/install.sh" --restore "$2"
+        fi
+        exec "$repo/install.sh" --restore
+        ;;
+    -h|--help) sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) printf 'Uso: ink-dotfiles [apply|dry-run|list|restore [COPIA]]\n' >&2; exit 1 ;;
+esac

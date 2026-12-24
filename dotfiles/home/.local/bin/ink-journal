@@ -1,0 +1,13 @@
+#!/bin/sh
+# ink-journal — errores recientes en una terminal, sin recordar comandos de journalctl.
+#
+#   ink-journal [system|user|boot]
+#   system  errores de este arranque; user  avisos del usuario; boot  arranque anterior.
+
+case ${1:-system} in
+    system) exec foot -T 'Ink · errores del sistema' -e sh -c 'journalctl -b -p err --no-pager; printf "\nEnter para cerrar… "; read -r _' ;;
+    user)   exec foot -T 'Ink · errores de usuario' -e sh -c 'journalctl --user -b -p warning --no-pager; printf "\nEnter para cerrar… "; read -r _' ;;
+    boot)   exec foot -T 'Ink · arranque anterior' -e sh -c 'journalctl -b -1 -p err --no-pager; printf "\nEnter para cerrar… "; read -r _' ;;
+    -h|--help) sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) printf 'Uso: ink-journal [system|user|boot]\n' >&2; exit 1 ;;
+esac
